@@ -1,8 +1,6 @@
-﻿# Lanthanide N4,5 NIXS Multiplet Benchmark Dataset
+﻿# Lanthanide N4,5 NIXS Multiplet Calculations Dataset
 
-## Overview
-
-[TO FILL: one paragraph summarizing the dataset and its purpose. State that this deposit accompanies the manuscript "Combining Core-Level Non-Resonant Inelastic X-ray Scattering with Crystal-Field Multiplet Calculations to Probe Rare-Earth 4f Electronic States".]
+## Overview         
 
 This dataset contains the Quanty input files, the calculated spectra, the Cowan radial wavefunctions, and gnuplot plotting scripts used to produce the non-resonant inelastic x-ray scattering (NIXS) results at the lanthanide N4,5 (4d -> 4f) edges, the Ce4+/Ce3+ and Eu2+/Eu3+ valence pairs, and the uranium O4,5 (5d -> 5f) benchmark. The raw multi-channel Quanty output has been reduced to the physical spectral intensity so that the deposit stays compact and version-control friendly.
 
@@ -41,7 +39,7 @@ lanthanide_NIXS_benchmark/
 
 ## Reproducing the calculations
 
-1. **Software**: Quanty [TO FILL: version].
+1. **Software**: Quanty [version 0.9.0 pre release].
 2. **Radial wavefunctions**: place the `radial_wavefunctions` folder at the referenced location, or edit the hard-coded `E:/Quanty/...` paths inside each `.Quanty` file to point to the local relative path.
 3. **Run**: execute the `.Quanty` file with Quanty. This regenerates the full multi-channel output (Re/Im pairs for every channel); reduce it to the two-column physical intensity with `Intensity = -sum_k Im[k]`, matching the `.dat` files supplied here.
 4. **Plotting**: run the accompanying `.gnuplot` script, or load the two-column `.dat` directly in any plotting software.
@@ -51,11 +49,10 @@ lanthanide_NIXS_benchmark/
 - The physical intensity is the negative sum of the imaginary parts over all output channels, identical to the quantity plotted by the gnuplot scripts.
 - The energy column is the relative energy loss in eV; any fixed offset used only for display is applied inside the plotting script, not in the data.
 - Spectra used for cross-symmetry comparison are area-normalized.
-- [TO FILL: confirm the broadening values (Gaussian and Lorentzian half-widths) and the Slater-integral reduction factor so they match the manuscript.]
+- The broadening values (Gaussian 0.7eV and Lorentzian half-widths 0.1eV) and the Slater-integral reduction factor g=0.8
 
 ## How to cite
 
-[TO FILL: insert the Zenodo DOI generated for this deposit and add the corresponding data reference to the manuscript reference list.]
 
 ## License
 
@@ -63,4 +60,4 @@ This dataset is released under the Creative Commons Attribution 4.0 Internationa
 
 ## Contact
 
-[TO FILL: corresponding author name and institutional email address.]
+ganxiaolong@ihep.ac.cn
