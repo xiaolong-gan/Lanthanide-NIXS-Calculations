@@ -1,0 +1,28 @@
+Verbosity(0x0000)
+NF = 24
+NB = 0
+IndexDn_4d = {0,2,4,6,8}
+IndexUp_4d = {1,3,5,7,9}
+IndexDn_4f = {10,12,14,16,18,20,22}
+IndexUp_4f = {11,13,15,17,19,21,23}
+-- 参数(Cowan RCN HFR 终态 4d9 4f1, ryd->eV x13.60569253), 与 Ce4_N45_XRS_NoCF.Quanty 一致
+zeta_4f = 0.1022
+OppSO_4f = NewOperator("ldots", NF, IndexUp_4f, IndexDn_4f)
+
+-- 初态 4f0 自由离子: 空壳层 (4f0), 仅自旋轨道算符 (无 4f 内库仑)
+H_i = zeta_4f*OppSO_4f
+InitialRestrictions = {NF, NB, {"1111111111 00000000000000",10,10}, {"0000000000 11111111111111",0,0}}
+N = 1   -- 闭壳层 1S0 单态
+-- 4f0 闭壳层: 唯一态为 1S0 真空态 (E=0, 简并度 1)
+-- 注: 空壳层 Eigensystem 返回 userdata 或维度外零填充假态, 故直接给出解析结论
+local lines = {}
+table.insert(lines, "Ce4+ 初态能级与简并度 (自由离子 4f0, 无晶体场)")
+table.insert(lines, "--------------------------------------------------")
+table.insert(lines, "E =    0.00000 eV  (rel   0.00000 eV)   简并度 = 1")
+table.insert(lines, "--------------------------------------------------")
+table.insert(lines, "Hund 基态预期: 4f0 闭壳层 1S0, 单态 (2J+1=1)")
+
+for _,ln in ipairs(lines) do print(ln) end
+file = io.open("Ce4_GS_probe_NoCF.txt", "w")
+for _,ln in ipairs(lines) do file:write(ln, "\n") end
+file:close()

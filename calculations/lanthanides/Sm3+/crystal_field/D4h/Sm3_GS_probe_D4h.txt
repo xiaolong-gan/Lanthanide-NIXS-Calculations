@@ -1,0 +1,56 @@
+=============================================================
+====    written by Maurits W. Haverkort,                 ====
+====    Yi Lu, Robert Green, Sebastian Macke,            ====
+====    Marius Retegan, Martin Brass, Simon Heinze,      ====
+====    Charles Cardot, Michelangelo Tagliavini,         ====
+====    Sina Shokri, Kai Arnold, Paul Hill,              ====
+====    Kevin Ackermann, Aleksandrs Zacinskis,           ====
+====    Sarah Goerlitz,                                  ====
+====    (cc) 1995 - 2026 code and binaries released      ====
+====    under creative commons CC-BY 4.0 or MIT lisence  ====
+====    www.quanty.org                                   ====
+====    Beta version, be critical and report errors!!!   ====
+=============================================================
+====    Version 0.9.0 pre release                        ====
+====            compiled at: Oct  2 2026 at 16:12:04     ====
+=============================================================
+====    When used in scientific publications please cite ====
+====    one of the following papers as appropriate with  ====
+====    respect to the methods used in your publication: ====
+====    Phys. Rev. B 85, 165113 (2012)                   ====
+====    Phys. Rev. B 90, 085102 (2014)                   ====
+====    Euro Phys. Lett. 108, 57004 (2014)               ====
+====    J. of Phys.: Conf. Series 712, 012001 (2016)     ====
+====    Phys. Rev. B 100, 115134 (2019)                  ====
+====    New Journal of Physics 22 (9), 093018 (2020)     ====
+====    Phys. Rev. B 113, 195122 (2026)                  ====
+=============================================================
+Program executed on: Wed Nov 11 18:17:24 2026
+Running on host    : Windows
+number of available processors              : 8
+maximum number of threads in parallel region: 8
+Smallest positive float  : 2.225074E-308 
+Smallest deviation from 1: 2.220446E-016 
+
+PROBE|n =	20
+PROBE|E|-6.1619606867
+PROBE|E|-6.1619605977
+PROBE|E|-6.1021820384
+PROBE|E|-6.1021789818
+PROBE|E|-6.0692246664
+PROBE|E|-6.0692245401
+PROBE|E|-6.0071768935
+PROBE|E|-6.0071768918
+PROBE|E|-5.9662013959
+PROBE|E|-5.9661992270
+PROBE|E|-5.9397613438
+PROBE|E|-5.9397587211
+PROBE|E|-5.9308746257
+PROBE|E|-5.9308652803
+PROBE|E|-5.8389296433
+PROBE|E|-5.8389259221
+PROBE|E|-5.8047938994
+PROBE|E|-5.8047902592
+PROBE|E|-5.7832155671
+PROBE|E|-5.7832155423
+PROBE|done

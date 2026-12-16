@@ -1,0 +1,63 @@
+Verbosity(0x0000)
+
+----------------  壳层大小  ----------------
+NF = 24                     -- 4d(10) + 4f(14)
+NB = 0
+IndexDn_4f = {10,12,14,16,18,20,22}
+IndexUp_4f = {11,13,15,17,19,21,23}
+
+----------------  物理参数 (Er3+)  ----------------
+-- 参数来源:本机 Cowan RCN (E:\Quanty\Cowan_PC_2021), Er IV (Er3+),
+-- 组态 4d9 4f12 (终态), 单位换算 1 ryd = 13.60569253 eV, 1 cm^-1 = 1/8065.544 eV
+-- 裸值 (HFR, IREL=1): 见赋值行；zeta_4d=3.0484  zeta_4f=0.3067
+-- 物理: 初态 4f11 (Hund 基态 4I15/2, J=15/2), Oh 晶体场
+-- 缩放: F2/F4(df), G1/G3/G5(df), F2/F4/F6(ff) 均乘 0.8  (zeta_4d, zeta_4f 不缩放)
+U_4d_4d=0
+F2_4d_4d=21.4485
+F4_4d_4d=14.3613
+F0_4d_4d=(U_4d_4d+(F2_4d_4d+F4_4d_4d)*2/63)
+U_4d_4f = 0.0
+F2_4d_4f = 18.0663*0.8
+F4_4d_4f = 11.5470*0.8
+G1_4d_4f = 21.2235*0.8
+G3_4d_4f = 13.3650*0.8
+G5_4d_4f = 9.4605*0.8
+F0_4d_4f =(U_4d_4f + 3/70*G1_4d_4f + 2/105*G3_4d_4f + 5/231*G5_4d_4f)
+U_4f_4f=0
+F2_4f_4f=16.2248*0.8
+F4_4f_4f=10.1834*0.8
+F6_4f_4f=7.3273*0.8
+F0_4f_4f=(U_4f_4f+(4/195)*F2_4f_4f+(2/143)*F4_4f_4f+(100/5577)*F6_4f_4f)
+zeta_4d = 3.0484
+zeta_4f = 0.3067
+
+----------------  晶场  ----------------
+-- ===== D4h 六参数晶场 (由 Ce3+ 4f1 点电荷 ab initio B_kq 反解), tenDq = 1 (参数即 eV) =====
+-- 六槽位次序: A1g(m=0), B1g(m=+-2), B2g(m=+-2), Eg, Eg, A20(3m^2-12)
+tenDq = 1.0
+Akm = PotentialExpandedOnClm("D4h", 3, {-0.063188879, -0.020137455, 0.017220734,
+                                        0.048696085, -0.015643285, -0.058259279})
+OpptenDq = NewOperator("CF", NF, IndexUp_4f, IndexDn_4f, Akm)
+
+----------------  4f 初态哈密顿量 (不含 4d, 只用来数简并)  ----------------
+OppF0ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {1,0,0,0})
+OppF2ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,1,0,0})
+OppF4ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,0,1,0})
+OppF6ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,0,0,1})
+OppSO_4f = NewOperator("ldots", NF, IndexUp_4f, IndexDn_4f)
+
+H_i = zeta_4f * OppSO_4f + tenDq*OpptenDq + F0_4f_4f*OppF0ff + F2_4f_4f*OppF2ff + F4_4f_4f*OppF4ff + F6_4f_4f*OppF6ff
+
+----------------  探针: 取最低 20 个 4f 本征态, 打印能量  ----------------
+InitialRestrictions = {NF, NB, {"1111111111 00000000000000",10,10}, {"0000000000 11111111111111",11,11}}
+psiList = Eigensystem(H_i, InitialRestrictions, 20)
+if type(psiList) ~= "table" then psiList = {psiList} end
+print("PROBE|n =", #psiList)
+for i = 1, #psiList do
+  psi = psiList[i]
+  expvalue = psi * {H_i} * psi
+  for k, v in pairs(expvalue) do
+    print(string.format("PROBE|E|%.10f", v))
+  end
+end
+print("PROBE|done")

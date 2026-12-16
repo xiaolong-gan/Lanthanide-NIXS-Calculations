@@ -1,0 +1,52 @@
+Verbosity(0x0000)
+NF = 24
+NB = 0
+IndexDn_4d = {0,2,4,6,8}
+IndexUp_4d = {1,3,5,7,9}
+IndexDn_4f = {10,12,14,16,18,20,22}
+IndexUp_4f = {11,13,15,17,19,21,23}
+-- 参数(Cowan RCN HFR 终态 4d9 4f5, ryd->eV x13.60569253), 与 Pm3_N45_XRS_NoCF.Quanty 一致
+F2_4f_4f = 13.3992*0.8
+F4_4f_4f = 8.417*0.8
+F6_4f_4f = 6.0582*0.8
+F0_4f_4f = (4/195)*F2_4f_4f + (2/143)*F4_4f_4f + (100/5577)*F6_4f_4f
+zeta_4f = 0.14
+OppSO_4f = NewOperator("ldots", NF, IndexUp_4f, IndexDn_4f)
+OppF0ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {1,0,0,0})
+OppF2ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,1,0,0})
+OppF4ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,0,1,0})
+OppF6ff = NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,0,0,1})
+-- 初态 4f4 自由离子: 4f 内库仑 + 自旋轨道
+H_i = zeta_4f*OppSO_4f + F0_4f_4f*OppF0ff + F2_4f_4f*OppF2ff + F4_4f_4f*OppF4ff + F6_4f_4f*OppF6ff
+InitialRestrictions = {NF, NB, {"1111111111 00000000000000",10,10}, {"0000000000 11111111111111",4,4}}
+N = 25   -- 全流形探测, 取前 min(25, dim)=25 态 (dim=1001)
+psiList = Eigensystem(H_i, InitialRestrictions, N)
+
+-- 收集能级
+local energies = {}
+for i=1,#psiList do
+  table.insert(energies, Chop(psiList[i]*H_i*psiList[i]))
+end
+table.sort(energies)
+
+-- 简并度分组 (容差 1e-4 eV; 高简并自由离子对角化数值噪声 ~1e-5, 1e-6 会误拆)
+local tol = 1e-4
+local lines = {}
+table.insert(lines, "Pm3+ 初态能级与简并度 (自由离子 4f4, 无晶体场)")
+table.insert(lines, string.format("zeta_4f = %.4f eV, 共 %d 个态, 分组容差 %.0e eV", zeta_4f, #energies, tol))
+table.insert(lines, "--------------------------------------------------")
+local k = 1
+while k <= #energies do
+  local j = k
+  while j < #energies and math.abs(energies[j+1]-energies[k]) < tol do j = j+1 end
+  local deg = j - k + 1
+  table.insert(lines, string.format("E = %10.5f eV  (rel %8.5f eV)   简并度 = %d", energies[k], energies[k]-energies[1], deg))
+  k = j+1
+end
+table.insert(lines, "--------------------------------------------------")
+table.insert(lines, "Hund 基态预期: 5I4   (J=4, 2J+1=9)")
+
+for _,ln in ipairs(lines) do print(ln) end
+file = io.open("Pm_GS_probe_NoCF.txt", "w")
+for _,ln in ipairs(lines) do file:write(ln, "\n") end
+file:close()

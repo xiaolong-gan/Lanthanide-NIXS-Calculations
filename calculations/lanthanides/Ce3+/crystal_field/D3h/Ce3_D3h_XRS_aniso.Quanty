@@ -1,0 +1,233 @@
+Verbosity(0x0000)
+
+----------------  壳层大小  ----------------
+NF = 24                     -- 4d(10) + 4f(14)
+NB = 0
+IndexDn_4d = {0,2,4,6,8}
+IndexUp_4d = {1,3,5,7,9}
+IndexDn_4f = {10,12,14,16,18,20,22}
+IndexUp_4f = {11,13,15,17,19,21,23}
+
+----------------  物理参数 (Ce3+)  ----------------
+-- 参数来源:本机 Cowan RCN (E:\Quanty\Cowan_PC_2021), Ce IV (Ce3+),
+-- 组态 4d9 4f2 (终态), 单位换算 1 ryd = 13.60569253 eV, 1 cm^-1 = 1/8065.544 eV
+-- 裸值 (HFR, IREL=1): 见赋值行；zeta_4d=1.2442  zeta_4f=0.0914
+-- 缩微: 4f-4f x0.68, 4d-4f x0.88 (Willers et al., PRL 109, 046401 (2012))
+-- 物理: 初态 4f1 (Hund 基态 2F5/2, J=5/2), D3h 晶体场, 各向异性 NIXS
+-- 缩放: F2/F4(df), G1/G3/G5(df), F2/F4/F6(ff) 均乘 0.8  (zeta_4d, zeta_4f 不缩放)
+U_4d_4d=0
+F2_4d_4d=16.9368
+F4_4d_4d=11.3453
+F0_4d_4d=(U_4d_4d+(F2_4d_4d+F4_4d_4d)*2/63)
+U_4d_4f = 0.0
+F2_4d_4f = 13.6162*0.8
+F4_4d_4f = 8.6856*0.8
+G1_4d_4f = 16.1635*0.8
+G3_4d_4f = 10.0875*0.8
+G5_4d_4f = 7.1175*0.8
+F0_4d_4f =(U_4d_4f + 3/70*G1_4d_4f + 2/105*G3_4d_4f + 5/231*G5_4d_4f)
+U_4f_4f=0
+F2_4f_4f = 11.9814*0.8
+F4_4f_4f = 7.5240*0.8
+F6_4f_4f = 5.4147*0.8
+F0_4f_4f=(U_4f_4f+(4/195)*F2_4f_4f+(2/143)*F4_4f_4f+(100/5577)*F6_4f_4f)
+zeta_4d = 1.2442
+zeta_4f = 0.0914
+tenDq = 1                   -- Akm 表内已是物理 eV, 故取 1; 上传模板的 0.046 是缩放口径
+
+-- 出处: 本文表 I (C3h, Wybourne 口径) 四分量 A20/A40/A60/A66
+-- 与合并表 C3h 行一致: 表 I 给的就是 Wybourne B_k^q, 无需再乘 a_k^l / c(k,q)
+Akm = {
+  {2,  0, 0.01599396},
+  {4,  0, -0.04079080},
+  {6,  0, -0.12361225},
+  {6, -6, 0.04996563}, {6,  6, 0.04996563},
+}
+OpptenDq = NewOperator("CF", NF, IndexUp_4f, IndexDn_4f, Akm)
+
+----------------  哈密顿量  ----------------
+OppF0df = NewOperator("U", NF, IndexUp_4d, IndexDn_4d, IndexUp_4f, IndexDn_4f, {1,0,0}, {0,0,0})
+OppF2df = NewOperator("U", NF, IndexUp_4d, IndexDn_4d, IndexUp_4f, IndexDn_4f, {0,1,0}, {0,0,0})
+OppF4df = NewOperator("U", NF, IndexUp_4d, IndexDn_4d, IndexUp_4f, IndexDn_4f, {0,0,1}, {0,0,0})
+OppF0dd =NewOperator("U", NF, IndexUp_4d, IndexDn_4d, {1,0,0})
+OppF2dd =NewOperator("U", NF, IndexUp_4d, IndexDn_4d, {0,1,0})
+OppF4dd =NewOperator("U", NF, IndexUp_4d, IndexDn_4d, {0,0,1})
+OppF0ff =NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {1,0,0,0})
+OppF2ff =NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,1,0,0})
+OppF4ff =NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,0,1,0})
+OppF6ff =NewOperator("U", NF, IndexUp_4f, IndexDn_4f, {0,0,0,1})
+OppG1df = NewOperator("U", NF, IndexUp_4d, IndexDn_4d, IndexUp_4f, IndexDn_4f, {0,0,0}, {1,0,0})
+OppG3df = NewOperator("U", NF, IndexUp_4d, IndexDn_4d, IndexUp_4f, IndexDn_4f, {0,0,0}, {0,1,0})
+OppG5df = NewOperator("U", NF, IndexUp_4d, IndexDn_4d, IndexUp_4f, IndexDn_4f, {0,0,0}, {0,0,1})
+
+OppSO_4d = NewOperator("ldots", NF, IndexUp_4d, IndexDn_4d)
+OppSO_4f = NewOperator("ldots", NF, IndexUp_4f, IndexDn_4f)
+
+-- 初态: 4f1 -> H_i 含 4f 内库仑 + 自旋轨道 + D3h 晶场
+H_i =zeta_4f * OppSO_4f+tenDq*OpptenDq+F0_4f_4f*OppF0ff+F2_4f_4f*OppF2ff+F4_4f_4f*OppF4ff+F6_4f_4f*OppF6ff
+
+H_f =H_i+F0_4d_4f * OppF0df +F2_4d_4f * OppF2df +F4_4d_4f * OppF4df +G1_4d_4f * OppG1df +G3_4d_4f * OppG3df +G5_4d_4f * OppG5df+zeta_4d * OppSO_4d+F0_4d_4d * OppF0dd +F2_4d_4d * OppF2dd +F4_4d_4d * OppF4dd
+
+----------------  限制 & 本征态  ----------------
+-- Ce3+ 初态: 4d10 4f1; 初态数取 GS_probe 实测基态简并度 (D3h: 2)
+InitialRestrictions = {NF, NB, {"1111111111 00000000000000",10,10}, {"0000000000 11111111111111",1,1}}
+psiList = Eigensystem(H_i, InitialRestrictions, 2)
+-- Quanty 对单态请求可能返回 operator 而非表, 统一转为表
+if type(psiList) ~= "table" then psiList = {psiList} end
+npsi = #psiList
+
+oppList={H_i}
+
+print("<E>");
+for key,psi in pairs(psiList) do
+  expvalue = psi * oppList * psi
+  for k,v in pairs(expvalue) do
+    io.write(string.format("%6.3f ",v))
+  end;
+  io.write("\n")
+end
+
+----------------  NIXS 算符  ----------------
+-- read the radial wave functions (columns: r, 4d, 4f)
+file = io.open( "E:/Quanty/Ce/Ce3+/q=9_D3h/RnlCe_Atomic_Hartree_Fock", "r")
+Rnl = {}
+for line in file:lines() do
+  RnlLine={}
+  for i in string.gmatch(line, "%S+") do
+    table.insert(RnlLine,i)
+  end
+  -- 跳过表头行 (r 4d 4f), 只收数字行
+  if #RnlLine == 3 and tonumber(RnlLine[1]) ~= nil then
+    table.insert(Rnl,RnlLine)
+  end
+end
+
+-- some constants
+a0      =  0.52917721092
+Rydberg = 13.60569253
+Hartree = 2*Rydberg
+
+-- df transitions from 4d (index 2 in Rnl) to 4f (index 3 in Rnl)
+-- <R(r) | j_k(q r) | R(r)>  (变步长网格, 梯形积分)
+function RjRdf (q)
+  Rj1R = 0
+  Rj3R = 0
+  Rj5R = 0
+  for ir = 2, #Rnl, 1 do
+    dr = Rnl[ir][1]-Rnl[ir-1][1]
+    r  = Rnl[ir][1]
+    rp = Rnl[ir-1][1]
+    f1p = Rnl[ir-1][2] * math.SphericalBesselJ(1,q*rp) * Rnl[ir-1][3]
+    f3p = Rnl[ir-1][2] * math.SphericalBesselJ(3,q*rp) * Rnl[ir-1][3]
+    f5p = Rnl[ir-1][2] * math.SphericalBesselJ(5,q*rp) * Rnl[ir-1][3]
+    f1 = Rnl[ir][2] * math.SphericalBesselJ(1,q*r) * Rnl[ir][3]
+    f3 = Rnl[ir][2] * math.SphericalBesselJ(3,q*r) * Rnl[ir][3]
+    f5 = Rnl[ir][2] * math.SphericalBesselJ(5,q*r) * Rnl[ir][3]
+    Rj1R = Rj1R + (f1p+f1)/2*dr
+    Rj3R = Rj3R + (f3p+f3)/2*dr
+    Rj5R = Rj5R + (f5p+f5)/2*dr
+  end
+  return Rj1R, Rj3R, Rj5R
+end
+
+function ExpandOnClm(k,theta,phi,scale)
+  ret={}
+  for m=-k, k, 1 do
+    table.insert(ret,{k,m,scale * math.SphericalHarmonicC(k,m,theta,phi)})
+  end
+  return ret
+end
+
+-- 单个方向的 T = T1 + T3 + T5 (相干相加; 与 jz\Ce3_CF_aniso.Quanty 同一写法)
+function TnIXS_df(q, theta, phi)
+  local Rj1R, Rj3R, Rj5R = RjRdf(q)
+  local A1 = ExpandOnClm(1, theta, phi, I^1*(2*1+1)*Rj1R)
+  local A3 = ExpandOnClm(3, theta, phi, I^3*(2*3+1)*Rj3R)
+  local A5 = ExpandOnClm(5, theta, phi, I^5*(2*5+1)*Rj5R)
+  local T1 = NewOperator("CF", NF, IndexUp_4f, IndexDn_4f, IndexUp_4d, IndexDn_4d, A1)
+  local T3 = NewOperator("CF", NF, IndexUp_4f, IndexDn_4f, IndexUp_4d, IndexDn_4d, A3)
+  local T5 = NewOperator("CF", NF, IndexUp_4f, IndexDn_4f, IndexUp_4d, IndexDn_4d, A5)
+  local T = T1 + T3 + T5
+  T.Chop()
+  return T
+end
+
+----------------  各向异性 NIXS (三个方向)  ----------------
+q = 10.0*a0
+
+print("q =", q, "a0^-1  =", q/a0, "A^-1")
+print("Rj1, Rj3, Rj5 =", RjRdf(q))
+
+-- 三个方向按要求排为 [001] / [100] / [110]
+--   [001] 是 C3 主轴; 面内 [100] (ph=0) 与 [110] (ph=45) 差 45 度,
+--   D3h 面内操作只按 60 度步进 (C3 = 120 度, C2 / sigma_v 是过轴镜面), 无 45 度元素 -> 三条互不等价
+local dirs = {
+  {tag="001", theta=0, phi=0, lab="q // [001]  (th=0, C3 axis)", col="#1F77B4"},
+  {tag="100", theta=Pi/2, phi=0, lab="q // [100]  (th=90, ph=0)", col="#D62728"},
+  {tag="110", theta=Pi/2, phi=Pi/4, lab="q // [110]  (th=90, ph=45)", col="#2CA02C"},
+}
+
+PREFIX = "Ce3_D3h_XRS"
+
+for _, d in ipairs(dirs) do
+  local T = TnIXS_df(q, d.theta, d.phi)
+  local spec = CreateSpectra(H_f, {T}, psiList, {{"NE",3000}})
+  spec.Broaden(0.7, 0.1)          -- Gaussian 0.7 eV + Lorentzian 0.1 eV
+  spec.Print({{"file", PREFIX .. "_" .. d.tag .. ".dat"}})
+  print("方向 " .. d.tag .. " : " .. d.lab)
+end
+
+----------------  gnuplot  ----------------
+-- 图样式参考 jz/Ce3_CF_aniso.png, 按用户要求: 白底 / 无网格 / 无刻度线 / 无边框图例 / 三色全实线
+PANEL_TITLE = "D3h (trigonal, lowest Kramers doublet)"
+
+-- 每个 .dat 只有本方向的 npsi 个通道: 列 = E, Re1, Im1, ..., Re_npsi, Im_npsi
+local function chanExpr(n)
+  local cols = {}
+  for i = 1, n do cols[i] = "$" .. (3 + 2*(i-1)) end
+  return "(-(" .. table.concat(cols, "+") .. "))"
+end
+
+local gp = [[
+set encoding utf8
+set terminal pngcairo size 1000,780 font "Arial,15" lw 1.5
+set border 15 lw 1.3 lc rgb "#000000"
+set tics scale 0.0,0.0
+set xtics 5 nomirror
+set ytics nomirror
+set xlabel "Energy loss (eV)" font "Arial,15"
+set ylabel "Intensity (arb. units)" font "Arial,15"
+set style line 1 lc rgb "#C00000" lw 2.3 dt 1
+set style line 2 lc rgb "#E08000" lw 2.3 dt 1
+set style line 3 lc rgb "#0033AA" lw 2.3 dt 1
+set key top left inside noopaque samplen 2.4 spacing 1.12 font "Arial,14"
+GMAX = 0
+]]
+
+for _, d in ipairs(dirs) do
+  gp = gp .. 'stats "' .. PREFIX .. "_" .. d.tag .. '.dat" every ::5 using ($1):' .. chanExpr(npsi) .. ' nooutput\n'
+  gp = gp .. 'if (STATS_max_y > GMAX) GMAX = STATS_max_y\n'
+end
+
+gp = gp .. 'set output "' .. PREFIX .. '_aniso.png"\n'
+gp = gp .. 'set xrange [-10:30]\n'
+gp = gp .. 'set yrange [0:GMAX*1.09]\n'
+gp = gp .. 'set title "' .. PANEL_TITLE .. '" font "Arial,16" offset 0,-0.3\n'
+
+-- 叠放顺序: 第 3 条(红) -> 第 2 条(橙) -> 第 1 条(蓝); 三色全实线, 仅用颜色区分
+local order = { {3, 1}, {2, 2}, {1, 3} }
+local plotcmd = {}
+for _, o in ipairs(order) do
+  local d = dirs[o[1]]
+  plotcmd[#plotcmd+1] = '"' .. PREFIX .. "_" .. d.tag .. '.dat" every ::5 using ($1):' .. chanExpr(npsi)
+    .. ' with lines ls ' .. o[2] .. ' title "q // [' .. d.tag .. ']"'
+end
+gp = gp .. "plot " .. table.concat(plotcmd, ", ") .. "\n"
+
+file = io.open(PREFIX .. "_aniso.gnuplot", "w")
+file:write(gp)
+file:close()
+
+print("")
+print("写出: " .. PREFIX .. "_*.dat / " .. PREFIX .. "_aniso.gnuplot / " .. PREFIX .. "_aniso.png")
+print("END")

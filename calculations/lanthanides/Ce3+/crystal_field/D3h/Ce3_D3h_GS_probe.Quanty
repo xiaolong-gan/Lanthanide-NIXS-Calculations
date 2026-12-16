@@ -1,0 +1,64 @@
+Verbosity(0x0000)
+NF = 24
+NB = 0
+IndexDn_4d = {0,2,4,6,8}
+IndexUp_4d = {1,3,5,7,9}
+IndexDn_4f = {10,12,14,16,18,20,22}
+IndexUp_4f = {11,13,15,17,19,21,23}
+-- 参数(Cowan RCN HFR 终态 4d9 4f2, ryd->eV x13.60569253), 与 Ce3_N45_XRS.Quanty 一致
+F2_4d_4d = 16.9368
+F4_4d_4d = 11.3453
+F0_4d_4d = (F2_4d_4d+F4_4d_4d)*2/63
+F2_4d_4f = 13.6162*0.8
+F4_4d_4f = 8.6856*0.8
+G1_4d_4f = 16.1635*0.8
+G3_4d_4f = 10.0875*0.8
+G5_4d_4f = 7.1175*0.8
+F0_4d_4f = 3/70*G1_4d_4f + 2/105*G3_4d_4f + 5/231*G5_4d_4f
+zeta_4d = 1.2442
+zeta_4f = 0.0914
+tenDq = 1
+-- 出处: 本文表 I (C3h, Wybourne 口径) 四分量 A20/A40/A60/A66
+-- 与合并表 C3h 行一致: 表 I 给的就是 Wybourne B_k^q, 无需再乘 a_k^l / c(k,q)
+Akm = {
+  {2,  0, 0.01599396},
+  {4,  0, -0.04079080},
+  {6,  0, -0.12361225},
+  {6, -6, 0.04996563}, {6,  6, 0.04996563},
+}
+OpptenDq = NewOperator("CF", NF, IndexUp_4f, IndexDn_4f, Akm)
+OppSO_4f = NewOperator("ldots", NF, IndexUp_4f, IndexDn_4f)
+H_i = zeta_4f*OppSO_4f + OpptenDq   -- Akm 已把 tenDq 折进去 (见上), 不能再乘一次
+InitialRestrictions = {NF, NB, {"1111111111 00000000000000",10,10}, {"0000000000 11111111111111",1,1}}
+-- Ce3+ 初态 4f1: 自旋轨道 + 晶体场 (单电子无4f内库仑)
+N = 14   -- 总态数 14, 取低能14个态探测基态
+psiList = Eigensystem(H_i, InitialRestrictions, N)
+
+-- 收集能级
+local energies = {}
+for i=1,#psiList do
+  table.insert(energies, Chop(psiList[i]*H_i*psiList[i]))
+end
+table.sort(energies)
+
+-- 简并度分组 (容差 1e-4 eV)
+local tol = 1e-4
+local lines_out = {}
+table.insert(lines_out, "Ce3+ 初态能级与简并度 (4f1, D_3h晶体场)")
+table.insert(lines_out, string.format("zeta_4f = %.4f eV, tenDq = %.3f (Akm 表内已是物理 eV), 共 %d 个态, 分组容差 %.0e eV", zeta_4f, tenDq, #energies, tol))
+table.insert(lines_out, "--------------------------------------------------")
+local k = 1
+while k <= #energies do
+  local j = k
+  while j < #energies and math.abs(energies[j+1]-energies[k]) < tol do j = j+1 end
+  local deg = j - k + 1
+  table.insert(lines_out, string.format("E = %10.5f eV  (rel %8.5f eV)   简并度 = %d", energies[k], energies[k]-energies[1], deg))
+  k = j+1
+end
+table.insert(lines_out, "--------------------------------------------------")
+table.insert(lines_out, "预期: 基态简并度应与D_3h对称下4f^1的晶体场分裂一致")
+
+for _,ln in ipairs(lines_out) do print(ln) end
+file = io.open("Ce3_D3h_GS_probe.txt", "w")
+for _,ln in ipairs(lines_out) do file:write(ln, "\n") end
+file:close()
